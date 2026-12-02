@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tour Kharcha Tracker</title>
+<style>
+:root{--primary:#1d4ed8;--dark:#1e40af;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--green:#15803d;--red:#b91c1c;--amber:#d97706;--wa:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);padding:16px;max-width:680px;margin:auto}
+header{background:linear-gradient(135deg,var(--primary),#0ea5e9);color:white;padding:18px;border-radius:14px;margin-bottom:16px;text-align:center;box-shadow:0 4px 12px #0f172a1f}
+header h1{font-size:1.45rem;margin-bottom:4px}header p{font-size:.9rem;opacity:.92;margin-bottom:12px}
+.header-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+button{background:var(--primary);color:white;border:0;padding:10px 14px;border-radius:8px;font-size:.92rem;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.92)}
+.btn-save-site{background:#ffffff26;border:1px solid #ffffff73;color:white;padding:7px 11px;font-size:.82rem}
+.btn-mode{background:#0f172a}.save-status{font-size:.78rem;margin-top:8px;opacity:.92}
+.view-banner{display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:10px;border-radius:10px;margin-bottom:14px;text-align:center;font-size:.88rem;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px #0f172a0a}
+h2{font-size:1.05rem;color:var(--dark);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input[type=text],input[type=number],select{flex:1 1 150px;min-width:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;background:white;color:var(--text)}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--primary)}
+.btn-full{width:100%}.btn-cancel{background:#64748b;width:100%;margin-top:7px;display:none}
+.btn-edit{background:var(--amber);padding:6px 10px;font-size:.8rem}.btn-del{background:var(--red);padding:6px 10px;font-size:.8rem}
+.btn-wa{background:var(--wa);width:100%;margin-top:12px}.btn-reset{background:#475569;width:100%;margin-top:10px}
+.tags,.split-list{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#dbeafe;color:var(--dark);padding:6px 10px;border-radius:999px;font-size:.88rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tag button{background:transparent;color:var(--red);padding:0 2px;font-size:1rem}
+.split-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.split-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:.86rem;font-weight:600;color:var(--muted)}
+.split-toggle{background:transparent;color:var(--primary);padding:2px 6px;font-size:.8rem;text-decoration:underline}
+.split-chip{display:inline-flex;align-items:center;gap:6px;background:white;border:1px solid #cbd5e1;padding:5px 10px;border-radius:8px;font-size:.86rem;cursor:pointer}
+.split-chip input{accent-color:var(--primary)}
+.summary{display:flex;justify-content:space-between;gap:10px;background:#eff6ff;padding:12px;border-radius:10px;margin-bottom:12px;font-weight:700;font-size:.95rem;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;margin:10px 0 14px}table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--border)}th{background:#f8fafc;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+.sub-heading{font-size:.9rem;font-weight:700;margin:12px 0 8px}
+.settle-box{background:#f0fdf4;border-left:4px solid var(--green);padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:.94rem}
+.exp-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.exp-item:last-child{border-bottom:0}.exp-meta strong{display:block;font-size:.96rem}.exp-meta small{color:var(--muted);display:block;margin-top:2px;font-size:.8rem}
+.exp-right{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--dark);white-space:nowrap}
+.empty{text-align:center;color:var(--muted);font-size:.9rem;padding:10px 0}
+body.view-only .owner-only{display:none!important}body.view-only .view-banner{display:block}
+@media(max-width:420px){body{padding:10px}.card{padding:13px}.exp-item{align-items:flex-start}.exp-right{flex-wrap:wrap;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tour Kharcha Tracker</h1>
+  <p>Friends sathe tour na kharcha no saral hishab</p>
+  <div class="header-actions">
+    <button type="button" class="btn-save-site btn-mode" id="toggleModeBtn">👁️ View-Only Mode</button>
+    <button type="button" class="btn-save-site owner-only" id="manualSaveBtn">💾 Save Data</button>
+    <button type="button" class="btn-save-site owner-only" id="exportBackupBtn">⬇️ Download Backup</button>
+    <button type="button" class="btn-save-site owner-only" id="importBackupBtn">⬆️ Restore Backup</button>
+    <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+  </div>
+  <div class="save-status" id="saveStatus">Auto-save chalu che • Data aa browser ma save raheshe</div>
+</header>
+<div class="view-banner">👁️ View-Only Mode chalu che — khali hishab joi shakay che, edit nahi thay.</div>
+
+<section class="card owner-only">
+  <h2>1. Friends Add Karo</h2>
+  <div class="row"><input type="text" id="friendInput" placeholder="Friend nu naam lakho (e.g. Aman)"><button id="addFriendBtn" type="button">Add</button></div>
+  <div class="tags" id="friendTags"></div>
+</section>
+
+<section class="card owner-only">
+  <h2 id="formHeading">2. Navo Kharcho Lakho</h2>
+  <div class="row"><input type="text" id="descInput" placeholder="Vigat (e.g. Petrol, Dinner, Hotel)"></div>
+  <div class="row">
+    <input type="number" id="amountInput" placeholder="Rakam (₹)" min="0.01" step="0.01">
+    <select id="payerSelect"><option value="">Kone paisa aapya?</option></select>
+  </div>
+  <div class="split-box">
+    <div class="split-header"><span>Kona vache kharcho divide karvo? (Split)</span><button type="button" class="split-toggle" id="toggleAllSplitBtn">All / None</button></div>
+    <div class="split-list" id="splitCheckboxes"><span class="empty">Pehla friends add karo.</span></div>
+  </div>
+  <button type="button" class="btn-full" id="addExpenseBtn">Kharcho Save Karo</button>
+  <button type="button" class="btn-cancel" id="cancelEditBtn">Edit Cancel Karo</button>
+</section>
+
+<section class="card">
+  <h2>3. Final Hishab</h2>
+  <div class="summary"><span>Total Kharcho: <span id="totalText">₹0.00</span></span><span>Avg / Person: <span id="perHeadText">₹0.00</span></span></div>
+  <div id="individualSummaryBox"></div>
+  <div id="settlementBox"></div>
+  <button type="button" class="btn-wa" id="shareWaBtn">WhatsApp Par Hishab Share Karo</button>
+</section>
+
+<section class="card">
+  <h2>4. Kharcha Ni Yaadi</h2>
+  <div id="expenseBox"></div>
+  <button type="button" class="btn-reset owner-only" id="resetBtn">Badho Data Clear Karo</button>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "tour_tracker_v5";
+  const VIEW_KEY = "tour_tracker_view_only_v5";
+  const $ = id => document.getElementById(id);
+  let state = loadState();
+  let isViewOnly = localStorage.getItem(VIEW_KEY) === "true";
+  let editingId = null;
+
+  function loadState() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const friends = Array.isArray(data.friends) ? [...new Set(data.friends.filter(x => typeof x === "string"))] : [];
+      const expenses = Array.isArray(data.expenses) ? data.expenses.filter(e =>
+        e && typeof e.desc === "string" && Number.isFinite(Number(e.amount)) && typeof e.payer === "string"
+      ).map(e => ({
+        id: String(e.id || (Date.now() + Math.random())),
+        desc: e.desc, amount: Number(e.amount), payer: e.payer,
+        splitAmong: Array.isArray(e.splitAmong) ? e.splitAmong.filter(n => friends.includes(n)) : [...friends],
+        date: e.date || "Saved earlier"
+      })) : [];
+      return {friends, expenses};
+    } catch { return {friends:[], expenses:[]}; }
+  }
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(VIEW_KEY, String(isViewOnly));
+      return true;
+    } catch { alert("Browser storage full che athva storage available nathi."); return false; }
+  }
+  function save(showMessage=false) {
+    if (persist()) {
+      const now = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+      $("saveStatus").textContent = showMessage ? `✅ Data save thai gayo! (${now})` : `Auto-saved at ${now}`;
+    }
+    render();
+  }
+  window.addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persist(); });
+
+  function money(n) { return "₹" + (Number(n)||0).toFixed(2); }
+  function safe(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function dateNow() {
+    const d = new Date();
+    return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}) + ", " +
+      d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  }
+  function applyMode() {
+    document.body.classList.toggle("view-only", isViewOnly);
+    $("toggleModeBtn").textContent = isViewOnly ? "🔓 Edit Mode On Karo" : "👁️ View-Only Mode";
+    if (isViewOnly && editingId) cancelEdit(false);
+  }
+  function addFriend() {
+    if (isViewOnly) return;
+    const name = $("friendInput").value.trim();
+    if (!name) return alert("Kripya friend nu naam lakho.");
+    if (state.friends.some(f => f.toLowerCase() === name.toLowerCase())) return alert("Aa naam pehla thi add thayelu che.");
+    state.friends.push(name); $("friendInput").value = ""; save();
+  }
+  function removeFriend(name) {
+    if (isViewOnly) return;
+    if (state.expenses.some(e => e.payer === name || e.splitAmong.includes(name)))
+      return alert("Aa friend kharcha ma use thayelo che. Pehla sambandhit kharcho edit/delete karo.");
+    state.friends = state.friends.filter(f => f !== name); save();
+  }
+  function selectedSplits() {
+    return [...document.querySelectorAll('input[name="splitFriend"]:checked')].map(x => x.value);
+  }
+  function saveExpense() {
+    if (isViewOnly) return;
+    const desc = $("descInput").value.trim();
+    const amount = Number($("amountInput").value);
+    const payer = $("payerSelect").value;
+    const splitAmong = selectedSplits();
+    if (!desc) return alert("Kharcha ni vigat lakho.");
+    if (!Number.isFinite(amount) || amount <= 0) return alert("Sachi rakam lakho.");
+    if (!payer) return alert("Kone paisa aapya te select karo.");
+    if (!splitAmong.length) return alert("Ochha ma ochha 1 friend select karo.");
+    if (editingId) {
+      const e = state.expenses.find(x => x.id === editingId);
+      if (e) Object.assign(e,{desc,amount,payer,splitAmong});
+      cancelEdit(false);
+    } else {
+      state.expenses.push({id:String(Date.now())+"-"+Math.random().toString(36).slice(2,7),desc,amount,payer,splitAmong,date:dateNow()});
+      $("descInput").value = ""; $("amountInput").value = "";
+    }
+    save(true);
+  }
+  function startEdit(id) {
+    if (isViewOnly) return;
+    const e = state.expenses.find(x => x.id === id); if (!e) return;
+    editingId = id;
+    $("formHeading").textContent = "2. Kharcho Edit Karo";
+    $("descInput").value = e.desc; $("amountInput").value = e.amount; $("payerSelect").value = e.payer;
+    $("addExpenseBtn").textContent = "Update Karo"; $("cancelEditBtn").style.display = "block";
+    document.querySelectorAll('input[name="splitFriend"]').forEach(cb => cb.checked = e.splitAmong.includes(cb.value));
+    $("descInput").focus(); window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function cancelEdit(doRender=true) {
+    editingId = null;
+    $("formHeading").textContent = "2. Navo Kharcho Lakho";
+    $("descInput").value = ""; $("amountInput").value = ""; $("payerSelect").value = "";
+    $("addExpenseBtn").textContent = "Kharcho Save Karo"; $("cancelEditBtn").style.display = "none";
+    document.querySelectorAll('input[name="splitFriend"]').forEach(cb => cb.checked = true);
+    if (doRender) render();
+  }
+  function deleteExpense(id) {
+    if (isViewOnly) return;
+    if (!confirm("Aa kharcho delete karvo che?")) return;
+    if (editingId === id) cancelEdit(false);
+    state.expenses = state.expenses.filter(e => e.id !== id); save();
+  }
+  function resetAll() {
+    if (isViewOnly || !confirm("Shu badha friends ane kharcha permanently clear karva che?")) return;
+    state = {friends:[],expenses:[]}; cancelEdit(false); save(true);
+  }
+  function exportBackup() {
+    if (isViewOnly) return;
+    const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url;
+    a.download = "tour-kharcha-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+  function importBackup(file) {
+    if (isViewOnly || !file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!Array.isArray(d.friends) || !Array.isArray(d.expenses)) throw new Error("Invalid");
+        const friends = [...new Set(d.friends.map(String))];
+        const expenses = d.expenses.map(e => {
+          if (!e || typeof e.desc !== "string" || !Number.isFinite(Number(e.amount)) || !e.payer) throw new Error("Invalid expense");
+          return {id:String(e.id || Date.now()+Math.random()),desc:e.desc,amount:Number(e.amount),payer:String(e.payer),
+            splitAmong:Array.isArray(e.splitAmong) ? e.splitAmong.map(String).filter(n=>friends.includes(n)) : [...friends],
+            date:String(e.date || "Restored backup")};
+        });
+        if (!confirm("Current data ni jagyae backup data load thashe. Continue?")) return;
+        state = {friends,expenses}; cancelEdit(false); save(true);
+      } catch { alert("Backup file sachi nathi athva corrupt che."); }
+      $("importFileInput").value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function calculate() {
+    const paid = Object.fromEntries(state.friends.map(f=>[f,0]));
+    const share = Object.fromEntries(state.friends.map(f=>[f,0]));
+    let total = 0;
+    state.expenses.forEach(e => {
+      total += e.amount;
+      if (Object.prototype.hasOwnProperty.call(paid,e.payer)) paid[e.payer] += e.amount;
+      const participants = [...new Set((e.splitAmong||[]).filter(f=>Object.prototype.hasOwnProperty.call(share,f)))];
+      if (participants.length) {
+        const each = e.amount / participants.length;
+        participants.forEach(f => share[f] += each);
+      }
+    });
+    const balances = state.friends.map(f=>({name:f,paid:paid[f],share:share[f],balance:paid[f]-share[f]}));
+    // Greedy settlement: debtors pay creditors until all balances are settled.
+    const creditors = balances.filter(x=>x.balance>0.005).map(x=>({name:x.name,amount:x.balance}));
+    const debtors = balances.filter(x=>x.balance< -0.005).map(x=>({name:x.name,amount:-x.balance}));
+    const settlements = [];
+    let i=0,j=0;
+    while(i<debtors.length && j<creditors.length) {
+      const amount = Math.min(debtors[i].amount,creditors[j].amount);
+      if(amount>0.005) settlements.push({from:debtors[i].name,to:creditors[j].name,amount});
+      debtors[i].amount-=amount; creditors[j].amount-=amount;
+      if(debtors[i].amount<0.005)i++;
+      if(creditors[j].amount<0.005)j++;
+    }
+    return {total,balances,settlements};
+  }
+
+  function render() {
+    applyMode();
+    $("friendTags").innerHTML = state.friends.length ? state.friends.map(f =>
+      `<span class="tag">${safe(f)} <button type="button" aria-label="Remove ${safe(f)}" data-remove="${safe(f)}">×</button></span>`
+    ).join("") : `<div class="empty">Haju koi friend add nathi.</div>`;
+
+    const oldPayer = $("payerSelect").value;
+    $("payerSelect").innerHTML = `<option value="">Kone paisa aapya?</option>` +
+      state.friends.map(f=>`<option value="${safe(f)}">${safe(f)}</option>`).join("");
+    if(state.friends.includes(oldPayer)) $("payerSelect").value=oldPayer;
+
+    const oldSplits = selectedSplits();
+    $("splitCheckboxes").innerHTML = state.friends.length ? state.friends.map(f =>
+      `<label class="split-chip"><input type="checkbox" name="splitFriend" value="${safe(f)}" ${oldSplits.length===0 || oldSplits.includes(f) ? "checked":""}> ${safe(f)}</label>`
+    ).join("") : `<span class="empty">Pehla friends add karo.</span>`;
+
+    const {total,balances,settlements}=calculate();
+    $("totalText").textContent=money(total);
+    $("perHeadText").textContent=money(state.friends.length ? total/state.friends.length : 0);
+
+    $("individualSummaryBox").innerHTML = balances.length ? `
+      <div class="sub-heading">Darek Friend No Hishab</div>
+      <div class="table-wrap"><table><thead><tr><th>Friend</th><th class="num">Aapya</th><th class="num">Hissa</th><th class="num">Balance</th></tr></thead><tbody>
+      ${balances.map(b=>`<tr><td>${safe(b.name)}</td><td class="num">${money(b.paid)}</td><td class="num">${money(b.share)}</td><td class="num ${b.balance>=-0.005?"pos":"neg"}">${b.balance>0.005?"+":""}${money(b.balance)}</td></tr>`).join("")}
+      </tbody></table></div>` : `<div class="empty">Hishab mate pehla friends add karo.</div>`;
+
+    $("settlementBox").innerHTML = settlements.length ? `<div class="sub-heading">Final Payment — Kona Ketla Paisa Aapvana?</div>` +
+      settlements.map(s=>`<div class="settle-box"><strong>${safe(s.from)}</strong> → <strong>${safe(s.to)}</strong><br>${money(s.amount)} aapvana</div>`).join("")
+      : `<div class="settle-box">✅ Badha no hishab barabar che. Koi payment baki nathi.</div>`;
+
+    $("expenseBox").innerHTML = state.expenses.length ? [...state.expenses].reverse().map(e =>
+      `<div class="exp-item"><div class="exp-meta"><strong>${safe(e.desc)}</strong><small>${safe(e.date)} • Paisa aapya: ${safe(e.payer)}</small><small>Split: ${safe((e.splitAmong||[]).join(", ") || "Koi nahi")}</small></div>
+      <div class="exp-right"><span>${money(e.amount)}</span>${isViewOnly?"":`<button class="btn-edit" type="button" data-edit="${safe(e.id)}">Edit</button><button class="btn-del" type="button" data-delete="${safe(e.id)}">Del</button>`}</div></div>`
+    ).join("") : `<div class="empty">Haju koi kharcho add nathi.</div>`;
+  }
+
+  function shareWhatsApp() {
+    const {total,balances,settlements}=calculate();
+    let lines=["🧳 *Tour Kharcha Tracker*","",`💰 Total Kharcho: ${money(total)}`,"","*Darek Friend No Hishab:*"];
+    balances.forEach(b=>lines.push(`${b.name}: Aapya ${money(b.paid)} | Hissa ${money(b.share)} | Balance ${b.balance>=0?"+":""}${money(b.balance)}`));
+    lines.push("","*Final Settlement:*");
+    if(settlements.length) settlements.forEach(s=>lines.push(`${s.from} → ${s.to}: ${money(s.amount)}`));
+    else lines.push("Badha no hishab barabar che.");
+    lines.push("","*Kharcha List:*");
+    state.expenses.forEach(e=>lines.push(`• ${e.desc}: ${money(e.amount)} (Paid by ${e.payer}; Split: ${(e.splitAmong||[]).join(", ")})`));
+    window.open("https://wa.me/?text="+encodeURIComponent(lines.join("\n")),"_blank");
+  }
+
+  $("addFriendBtn").addEventListener("click",addFriend);
+  $("friendInput").addEventListener("keydown",e=>{if(e.key==="Enter")addFriend();});
+  $("addExpenseBtn").addEventListener("click",saveExpense);
+  $("cancelEditBtn").addEventListener("click",()=>cancelEdit());
+  $("toggleModeBtn").addEventListener("click",()=>{isViewOnly=!isViewOnly;persist();applyMode();render();});
+  $("manualSaveBtn").addEventListener("click",()=>save(true));
+  $("exportBackupBtn").addEventListener("click",exportBackup);
+  $("importBackupBtn").addEventListener("click",()=>$("importFileInput").click());
+  $("importFileInput").addEventListener("change",e=>importBackup(e.target.files[0]));
+  $("toggleAllSplitBtn").addEventListener("click",()=>{
+    const boxes=[...document.querySelectorAll('input[name="splitFriend"]')];
+    const shouldCheck=boxes.some(x=>!x.checked); boxes.forEach(x=>x.checked=shouldCheck);
+  });
+  $("resetBtn").addEventListener("click",resetAll);
+  $("shareWaBtn").addEventListener("click",shareWhatsApp);
+  $("friendTags").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b)removeFriend(b.dataset.remove);});
+  $("expenseBox").addEventListener("click",e=>{
+    const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
+    if(edit)startEdit(edit.dataset.edit); if(del)deleteExpense(del.dataset.delete);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
